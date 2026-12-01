@@ -1,5 +1,5 @@
 #define MyAppName "video_down"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.2.0"
 #define MyAppPublisher "video_down"
 #define MyAppExeName "video_down.exe"
 

@@ -50,6 +50,21 @@ ProgressCallback = Callable[[Progress], None]
 LogCallback = Callable[[str], None]
 
 
+_NETEASE_SONG_URL = re.compile(
+    r"https?://(?:y\.)?music\.163\.com/(?:[#m]/)?song\?[^#]*?\bid=(?P<id>\d+)",
+    re.IGNORECASE,
+)
+
+
+def normalize_url(url: str) -> str:
+    """Clean user input and canonicalize supported NetEase song links."""
+    cleaned = url.strip().replace(r"\&", "&")
+    match = _NETEASE_SONG_URL.match(cleaned)
+    if match:
+        return f"https://music.163.com/song?id={match.group('id')}"
+    return cleaned
+
+
 def find_ffmpeg() -> str:
     """Return a usable ffmpeg executable, including the bundled fallback."""
     executable = shutil.which("ffmpeg")
@@ -84,9 +99,11 @@ class Downloader:
             process.terminate()
 
     def download(self, options: DownloadOptions) -> None:
-        url = options.url.strip()
+        url = normalize_url(options.url)
         if not url.startswith(("http://", "https://")):
             raise DownloadError("请输入以 http:// 或 https:// 开头的有效链接。")
+        if url != options.url:
+            options = replace(options, url=url)
         options.output_dir.expanduser().mkdir(parents=True, exist_ok=True)
         self._cancelled.clear()
 

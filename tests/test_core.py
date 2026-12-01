@@ -2,7 +2,41 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import call, patch
 
-from video_down.core import DownloadError, DownloadOptions, Downloader
+from video_down.core import DownloadError, DownloadOptions, Downloader, normalize_url
+
+
+class UrlNormalizationTests(TestCase):
+    def test_canonicalizes_netease_song_share_url(self) -> None:
+        url = (
+            "https://music.163.com/song?id=26349642&"
+            "uct2=U2FsdGVkX1+8bL0SoVXxFWMSWcC0OhZ+gi0id17/KRo="
+        )
+
+        self.assertEqual(
+            normalize_url(url),
+            "https://music.163.com/song?id=26349642",
+        )
+
+    def test_accepts_markdown_escaped_ampersand(self) -> None:
+        self.assertEqual(
+            normalize_url(r"https://music.163.com/song?id=26349642\&uct2=token"),
+            "https://music.163.com/song?id=26349642",
+        )
+
+    def test_download_uses_canonical_netease_url(self) -> None:
+        downloader = Downloader()
+        options = DownloadOptions(
+            url=" https://y.music.163.com/m/song?id=26349642&uct2=token ",
+            output_dir=Path("downloads"),
+        )
+
+        with patch.object(downloader, "_download_with_ytdlp") as ytdlp:
+            downloader.download(options)
+
+        self.assertEqual(
+            ytdlp.call_args.args[0].url,
+            "https://music.163.com/song?id=26349642",
+        )
 
 
 class BrowserCookieRetryTests(TestCase):

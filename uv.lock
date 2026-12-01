@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10"
 
 [[package]]
@@ -171,7 +171,7 @@ wheels = [
 
 [[package]]
 name = "video-down"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "imageio-ffmpeg" },
@@ -188,7 +188,7 @@ build = [
 requires-dist = [
     { name = "imageio-ffmpeg", specifier = ">=0.5.1" },
     { name = "you-get", specifier = ">=0.4.1743" },
-    { name = "yt-dlp", specifier = ">=2025.1.15" },
+    { name = "yt-dlp", specifier = ">=2026.8.19" },
 ]
 
 [package.metadata.requires-dev]
